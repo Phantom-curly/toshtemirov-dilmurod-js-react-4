@@ -1,122 +1,301 @@
+import { Routes, Route } from 'react-router-dom'
 import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import './App.css'
+
+import ArticlesListPage from './pages/ArticlesListPage'
+import SignIn from './pages/SignIn'
+import SignUp from './pages/SignUp'
+import Settings from './pages/Settings'
+import Profile from './pages/Profile'
+import ArticleEdit from './pages/ArticleEdit'
+import ArticleNew from './pages/ArticleNew'
+import Article from '@components/Article'
+import PrivateRoute from '@components/PrivateRoute'
+
+export type User = {
+    email: string
+    token: string
+    username: string
+    bio: string
+    image: string | null
+}
 
 function App() {
-  const [count, setCount] = useState(0)
+    const [currentUser, setCurrentUser] = useState<User | null>(() => {
+        const saved = localStorage.getItem('currentUser')
+        return saved ? JSON.parse(saved) : null
+    })
 
-  return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.tsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
+    function saveUser(user: User) {
+        setCurrentUser(user)
+        localStorage.setItem('currentUser', JSON.stringify(user))
+    }
 
-      <div className="ticks"></div>
+    async function signIn(email: string, password: string) {
+        try {
+            const response = await fetch(
+                'https://realworld.habsida.net/api/users/login',
+                {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ user: { email, password } }),
+                },
+            )
+            if (!response.ok) {
+                throw await response.json()
+            }
+            const data = await response.json()
+            saveUser(data.user)
+        } catch (error) {
+            return error as { errors: Record<string, string[]> }
+        }
+    }
 
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
+    async function signUp(email: string, username: string, password: string) {
+        try {
+            const response = await fetch(
+                'https://realworld.habsida.net/api/users',
+                {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        user: { username, email, password },
+                    }),
+                },
+            )
+            if (!response.ok) {
+                throw await response.json()
+            }
+            const data = await response.json()
+            saveUser(data.user)
+        } catch (error) {
+            return error as { errors: Record<string, string[]> }
+        }
+    }
 
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
-  )
+    async function updateUser(
+        username: string,
+        email: string,
+        bio: string,
+        image: string,
+        password: string,
+    ) {
+        if (!currentUser) return
+        try {
+            const updatedFields = {
+                ...(username && { username }),
+                ...(email && { email }),
+                ...(bio && { bio }),
+                ...(image && { image }),
+                ...(password && { password }),
+            }
+            const response = await fetch(
+                'https://realworld.habsida.net/api/user',
+                {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        Authorization: `Token ${currentUser.token}`,
+                    },
+                    body: JSON.stringify({ user: updatedFields }),
+                },
+            )
+            if (!response.ok) {
+                throw new Error(`HTTP error! Status: ${response.status}`)
+            }
+            const data = await response.json()
+            saveUser(data.user)
+        } catch (error) {
+            return error as { errors: Record<string, string[]> }
+        }
+    }
+
+    async function createArticle(
+        title: string,
+        description: string,
+        body: string,
+        tagList: string[],
+    ) {
+        if (!currentUser) return
+        try {
+            const response = await fetch(
+                'https://realworld.habsida.net/api/articles',
+                {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        Authorization: `Token ${currentUser.token}`,
+                    },
+                    body: JSON.stringify({
+                        article: { title, description, body, tagList },
+                    }),
+                },
+            )
+            if (!response.ok) {
+                throw await response.json()
+            }
+            const data = await response.json()
+            return data.article.slug
+        } catch (error) {
+            return error as { errors: Record<string, string[]> }
+        }
+    }
+
+    async function updateArticle(
+        title: string,
+        description: string,
+        body: string,
+        tagList: string[],
+        slug: string,
+    ) {
+        if (!currentUser) return
+
+        try {
+            const updatedFields = {
+                ...(title && { title }),
+                ...(description && { description }),
+                ...(body && { body }),
+                ...(tagList && { tagList }),
+            }
+            const response = await fetch(
+                `https://realworld.habsida.net/api/articles/${slug}`,
+                {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        Authorization: `Token ${currentUser.token}`,
+                    },
+                    body: JSON.stringify({ article: updatedFields }),
+                },
+            )
+            if (!response.ok) {
+                throw new Error(`HTTP error! Status: ${response.status}`)
+            }
+            const data = await response.json()
+            return data.article.slug
+        } catch (error) {
+            return error as { errors: Record<string, string[]> }
+        }
+    }
+
+    async function deleteArticle(slug: string) {
+        if (!currentUser) return false
+        try {
+            const response = await fetch(
+                `https://realworld.habsida.net/api/articles/${slug}`,
+                {
+                    method: 'DELETE',
+                    headers: {
+                        Authorization: `Token ${currentUser.token}`,
+                    },
+                },
+            )
+            if (!response.ok) {
+                throw new Error(`HTTP error! Status: ${response.status}`)
+            }
+            return true
+        } catch (error) {
+            console.log(error)
+            return false
+        }
+    }
+
+    async function toggleFavorite(slug: string, favorited: boolean) {
+        if (!currentUser) return
+        try {
+            const response = await fetch(
+                `https://realworld.habsida.net/api/articles/${slug}/favorite`,
+                {
+                    method: favorited ? 'DELETE' : 'POST',
+                    headers: {
+                        Authorization: `Token ${currentUser.token}`,
+                    },
+                },
+            )
+            if (!response.ok) {
+                throw await response.json()
+            }
+            const data = await response.json()
+            return data.article
+        } catch (error) {
+            return error as { errors: Record<string, string[]> }
+        }
+    }
+
+    function logOut() {
+        setCurrentUser(null)
+        localStorage.removeItem('currentUser')
+    }
+
+    return (
+        <Routes>
+            <Route
+                path="/"
+                element={
+                    <ArticlesListPage
+                        currentUser={currentUser}
+                        toggleFavorite={toggleFavorite}
+                    />
+                }
+            />
+            <Route
+                path="/articles"
+                element={
+                    <ArticlesListPage
+                        currentUser={currentUser}
+                        toggleFavorite={toggleFavorite}
+                    />
+                }
+            />
+            <Route
+                path="/articles/:slug"
+                element={
+                    <Article
+                        currentUser={currentUser}
+                        deleteArticle={deleteArticle}
+                        toggleFavorite={toggleFavorite}
+                    />
+                }
+            />
+
+            <Route path="/sign-in" element={<SignIn signIn={signIn} currentUser={currentUser} />} />
+            <Route path="/sign-up" element={<SignUp signUp={signUp} currentUser={currentUser}/>} />
+            <Route
+                path="/settings"
+                element={
+                    <PrivateRoute currentUser={currentUser}>
+                        <Settings
+                            currentUser={currentUser}
+                            updateUser={updateUser}
+                        />
+                    </PrivateRoute>
+                }
+            />
+            <Route
+                path="/profile"
+                element={
+                    <PrivateRoute currentUser={currentUser}>
+                        <Profile currentUser={currentUser} logOut={logOut} />
+                    </PrivateRoute>
+                }
+            />
+            <Route
+                path="/articles/:slug/edit"
+                element={
+                    <PrivateRoute currentUser={currentUser}>
+                        <ArticleEdit updateArticle={updateArticle} currentUser={currentUser}/>
+                    </PrivateRoute>
+                }
+            />
+            <Route
+                path="/new-article"
+                element={
+                    <PrivateRoute currentUser={currentUser}>
+                        <ArticleNew createArticle={createArticle} currentUser={currentUser}/>
+                    </PrivateRoute>
+                }
+            />
+        </Routes>
+    )
 }
 
 export default App
