@@ -1,27 +1,16 @@
 import { useState, useEffect } from 'react'
-import Header from '@components/Header'
+import { useOutletContext } from 'react-router-dom'
 import Tags from '@components/Tags'
 import ArticleList from '@components/ArticlesList'
 import Pagination from '@components/Pagination'
-import type { User } from '../App'
 import type { ArticleData } from '@components/Article'
-
-type toggleFavorite = (
-    slug: string,
-    favorited: boolean,
-) => Promise<ArticleData | { errors: Record<string, string[]> } | undefined>
-
-type ArticleListPageProps = {
-    currentUser: User | null
-    toggleFavorite: toggleFavorite
-}
+import { getArticles } from '../services/articleService'
+import type { OutletContextType } from '../App'
 
 const limit = 5
 
-function ArticlesListPage({
-    currentUser,
-    toggleFavorite,
-}: ArticleListPageProps) {
+function ArticlesListPage() {
+    const { currentUser, toggleFavorite } = useOutletContext<OutletContextType>()
     const [articles, setArticles] = useState<ArticleData[] | null>(null)
     const [currentPage, setCurrentPage] = useState(1)
     const [pages, setPages] = useState(0)
@@ -33,13 +22,7 @@ function ArticlesListPage({
             setLoading(true)
             setError(null)
             try {
-                const response = await fetch(
-                    `https://realworld.habsida.net/api/articles?limit=${limit}&offset=${(currentPage - 1) * limit}`,
-                )
-                if (!response.ok) {
-                    throw new Error(`HTTP error! Status: ${response.status}`)
-                }
-                const data = await response.json()
+                const data = await getArticles(limit, (currentPage - 1) * limit)
                 setArticles(data.articles)
                 setPages(Math.ceil(data.articlesCount / limit))
                 setLoading(false)
@@ -55,14 +38,13 @@ function ArticlesListPage({
     async function handleToggleFavorite(slug: string, favorited: boolean) {
         const updated = await toggleFavorite(slug, favorited)
         if (updated && 'slug' in updated) {
-            if (!articles) return 
+            if (!articles) return
             setArticles(articles.map((a) => (a.slug === slug ? updated : a)))
         }
     }
 
     return (
-        <div className="">
-            <Header currentUser={currentUser} />
+        <div className="flex-1">
             <div className="mx-auto my-4 max-w-4xl">
                 <Tags />
                 {loading ? (
@@ -72,14 +54,10 @@ function ArticlesListPage({
                 ) : error ? (
                     <p>{error}</p>
                 ) : (
-                    <ArticleList articles={articles} handleToggleFavorite = {handleToggleFavorite} currentUser={currentUser}/>
+                    <ArticleList articles={articles} handleToggleFavorite={handleToggleFavorite} currentUser={currentUser} />
                 )}
             </div>
-            <Pagination
-                pages={pages}
-                currentPage={currentPage}
-                assignCurrentPage={setCurrentPage}
-            />
+            <Pagination pages={pages} currentPage={currentPage} assignCurrentPage={setCurrentPage} />
         </div>
     )
 }

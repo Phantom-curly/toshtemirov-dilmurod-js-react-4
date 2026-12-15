@@ -1,40 +1,25 @@
-import { useParams } from 'react-router-dom'
+import { useParams, useOutletContext } from 'react-router-dom'
 import ArticleForm from '@components/ArticleForm'
 import { useEffect, useState } from 'react'
 import type { ArticleData } from '@components/Article'
-import type { User } from '../App'
+import { getArticle } from '../services/articleService'
+import type { OutletContextType } from '../App'
 
-
-type ArticleDataProps = {
-    updateArticle: (
-        title: string,
-        description: string,
-        body: string,
-        tagList: string[],
-        slug: string,
-    ) => Promise<{ errors: Record<string, string[]> } | string | undefined>
-    currentUser: User | null
-}
-
-function ArticleEdit({ updateArticle, currentUser }: ArticleDataProps) {
+function ArticleEdit() {
+    const { updateArticle } = useOutletContext<OutletContextType>()
     const { slug } = useParams()
-    const [ article, setArticle ] = useState<ArticleData | null>(null)
+    const [article, setArticle] = useState<ArticleData | null>(null)
     const [loading, setLoading] = useState(true)
     const [error, setError] = useState<string | null>(null)
 
     useEffect(() => {
-        async function loadArticles() {
+        async function loadArticle() {
+            if (!slug) return
             setLoading(true)
             setError(null)
             try {
-                const response = await fetch(
-                    `https://realworld.habsida.net/api/articles/${slug}`,
-                )
-                if (!response.ok) {
-                    throw new Error(`HTTP error! Status: ${response.status}`)
-                }
-                const data = await response.json()
-                setArticle(data.article)
+                const data = await getArticle(slug)
+                setArticle(data)
                 setLoading(false)
             } catch (error) {
                 console.log(error)
@@ -42,8 +27,17 @@ function ArticleEdit({ updateArticle, currentUser }: ArticleDataProps) {
                 setLoading(false)
             }
         }
-        loadArticles()
+        loadArticle()
     }, [slug])
+
+    function handleUploadArticle(
+        title: string,
+        description: string,
+        body: string,
+        tagList: string[],
+    ) {
+        return updateArticle(title, description, body, tagList, slug!)
+    }
 
     if (!slug) return null
 
@@ -56,13 +50,7 @@ function ArticleEdit({ updateArticle, currentUser }: ArticleDataProps) {
             ) : error ? (
                 <p>{error}</p>
             ) : (
-                <ArticleForm
-                    article={article}
-                    uploadArticle={(title, description, body, tagList) =>
-                        updateArticle(title, description, body, tagList, slug)
-                    }
-                    currentUser={currentUser}
-                />
+                <ArticleForm article={article} uploadArticle={handleUploadArticle} />
             )}
         </>
     )

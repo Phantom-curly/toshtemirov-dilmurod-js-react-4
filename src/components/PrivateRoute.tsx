@@ -1,15 +1,11 @@
-import { Navigate } from 'react-router-dom'
-import type { User } from '../App'
+import { Navigate, useOutletContext } from 'react-router-dom'
+import type { OutletContextType } from '../App'
 
-type PrivateRouteProps = {
-    currentUser: User | null
-    children: React.ReactNode
-}
+type PrivateRouteProps = { children: React.ReactNode }
 
-function PrivateRoute({ currentUser, children }: PrivateRouteProps) {
-    if (!currentUser) {
-        return <Navigate to="/sign-in" replace />
-    }
+function PrivateRoute({ children }: PrivateRouteProps) {
+    const { currentUser } = useOutletContext<OutletContextType>()
+    if (!currentUser) return <Navigate to="/sign-in" replace />
     return children
 }
 

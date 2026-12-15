@@ -19,6 +19,10 @@ function ArticleCard({
 }: ArticleCardProps) {
     const created = new Date(article.createdAt)
 
+    function handleFavoriteClick() {
+        handleToggleFavorite(article.slug, article.favorited)
+    }
+
     return (
         <div className="my-4 rounded-xl border-2 border-gray-300 bg-white px-4 py-5 shadow-sm transition-shadow hover:shadow-md">
             <div className="mb-3 flex justify-between">
@@ -51,17 +55,13 @@ function ArticleCard({
                 </div>
                 <button
                     disabled={!currentUser}
-                    onClick={() =>
-                        handleToggleFavorite(article.slug, article.favorited)
-                    }
+                    onClick={handleFavoriteClick}
                     className="flex items-center gap-1 rounded-xl border-2 border-[rgba(97,187,97,1)] px-5 pr-6 text-[rgba(97,187,97,1)] transition-colors hover:bg-green-50 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-transparent"
                 >
                     <Heart
                         size={18}
                         className={
-                            article.favorited
-                                ? 'fill-[rgba(97,187,97,1)]'
-                                : ''
+                            article.favorited ? 'fill-[rgba(97,187,97,1)]' : ''
                         }
                     />
                     {article.favoritesCount}

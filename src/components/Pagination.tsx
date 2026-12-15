@@ -22,6 +22,14 @@ function Pagination({
     }
     start = Math.max(1, start)
 
+    function handlePrevClick() {
+        assignCurrentPage(currentPage - 1)
+    }
+
+    function handleNextClick() {
+        assignCurrentPage(currentPage + 1)
+    }
+
     for (let i = start; i <= end; i++) {
         displayedPages.push(
             <li
@@ -31,9 +39,7 @@ function Pagination({
                         : 'border border-[rgba(97,187,97,1)] px-4 py-2 text-[rgba(97,187,97,1)]'
                 }
                 key={i}
-                onClick={() => {
-                    assignCurrentPage(i)
-                }}
+                onClick={() => assignCurrentPage(i)}
             >
                 {i}
             </li>,
@@ -41,10 +47,10 @@ function Pagination({
     }
 
     return (
-        <div className="flex justify-center gap-2 mb-2">
+        <div className="mb-2 flex justify-center gap-2">
             {currentPage !== 1 && (
                 <button
-                    onClick={() => assignCurrentPage(currentPage - 1)}
+                    onClick={handlePrevClick}
                     className="border border-[rgba(97,187,97,1)] px-4 py-2 text-[rgba(97,187,97,1)]"
                 >
                     {' '}
@@ -54,7 +60,7 @@ function Pagination({
             <ul className="flex">{displayedPages}</ul>
             {currentPage !== pages && (
                 <button
-                    onClick={() => assignCurrentPage(currentPage + 1)}
+                    onClick={handleNextClick}
                     className="border border-[rgba(97,187,97,1)] px-4 py-2 text-[rgba(97,187,97,1)]"
                 >
                     {' '}
