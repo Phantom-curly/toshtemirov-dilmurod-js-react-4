@@ -1,10 +1,17 @@
-import { useOutletContext } from 'react-router-dom'
-import type { OutletContextType } from '../App'
 import defaultProfilePic from '../assets/img/default_profile_pic.svg'
+import type { User } from '../services/authService'
 
-function Profile() {
-    const { currentUser, logOut } = useOutletContext<OutletContextType>()
+type ProfileProps = {
+    currentUser: User | null
+    setCurrentUser: (user: User | null) => void
+}
+
+function Profile({ currentUser, setCurrentUser }: ProfileProps) {
     if (!currentUser) return null
+
+    function handleLogOut() {
+        setCurrentUser(null)
+    }
 
     return (
         <div className="flex flex-1 items-center justify-center py-8">
@@ -16,7 +23,7 @@ function Profile() {
                 )}
                 <p className="text-xl font-semibold text-[rgba(97,187,97,1)]">{currentUser.username}</p>
                 <p className="text-center text-gray-600">{currentUser.bio}</p>
-                <button onClick={logOut} className="mt-2 rounded-lg bg-[rgba(97,187,97,1)] px-6 py-2 text-white hover:bg-[rgba(80,165,80,1)]">
+                <button onClick={handleLogOut} className="mt-2 rounded-lg bg-[rgba(97,187,97,1)] px-6 py-2 text-white hover:bg-[rgba(80,165,80,1)]">
                     Log out
                 </button>
             </div>

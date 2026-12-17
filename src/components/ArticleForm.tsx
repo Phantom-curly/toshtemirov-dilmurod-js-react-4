@@ -2,6 +2,8 @@ import { useForm } from 'react-hook-form'
 import type { ArticleData } from '@components/Article'
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { createArticle, updateArticle } from '../services/articleService'
+import type { User } from '../services/authService'
 
 type ArticleFormData = {
     title: string
@@ -10,19 +12,12 @@ type ArticleFormData = {
     tagList: string[]
 }
 
-type uploadArticle = (
-    title: string,
-    description: string,
-    body: string,
-    tagList: string[],
-) => Promise<{ errors: Record<string, string[]> } | string | undefined>
-
 type ArticleFormProps = {
     article: ArticleData | null
-    uploadArticle: uploadArticle
+    currentUser: User | null
 }
 
-function ArticleForm({ article, uploadArticle }: ArticleFormProps) {
+function ArticleForm({ article, currentUser }: ArticleFormProps) {
     const {
         register,
         handleSubmit,
@@ -63,7 +58,10 @@ function ArticleForm({ article, uploadArticle }: ArticleFormProps) {
     }
 
     async function onSubmit(data: ArticleFormData) {
-        const result = await uploadArticle(data.title, data.description, data.body, tags)
+        if (!currentUser) return
+        const result = article
+            ? await updateArticle(currentUser.token, data.title, data.description, data.body, tags, article.slug)
+            : await createArticle(currentUser.token, data.title, data.description, data.body, tags)
         if (typeof result === 'string') {
             navigate(`/articles/${result}`)
         } else if (result) {

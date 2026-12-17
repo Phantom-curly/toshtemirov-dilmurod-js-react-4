@@ -10,11 +10,19 @@ export type User = {
 
 export function parseAuthError(message: string): string {
     if (message.includes('users.email')) return 'This email is already in use.'
-    if (message.includes('users.username'))
-        return 'This username is already taken.'
-    if (message.includes('Invalid credentials'))
-        return 'Incorrect email or password.'
+    if (message.includes('users.username')) return 'This username is already taken.'
+    if (message.includes('Invalid credentials')) return 'Incorrect email or password.'
     return message
+}
+
+export function loadStoredUser(): User | null {
+    const saved = localStorage.getItem('currentUser')
+    return saved ? JSON.parse(saved) : null
+}
+
+export function storeUser(user: User | null) {
+    if (user) localStorage.setItem('currentUser', JSON.stringify(user))
+    else localStorage.removeItem('currentUser')
 }
 
 export async function signIn(email: string, password: string) {
@@ -34,11 +42,7 @@ export async function signIn(email: string, password: string) {
     }
 }
 
-export async function signUp(
-    email: string,
-    username: string,
-    password: string,
-) {
+export async function signUp(email: string, username: string, password: string) {
     try {
         const response = await fetch(`${API_URL}/users`, {
             method: 'POST',

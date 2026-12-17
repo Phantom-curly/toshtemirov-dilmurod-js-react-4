@@ -1,7 +1,7 @@
 import { useForm } from 'react-hook-form'
-import { useNavigate, useOutletContext } from 'react-router-dom'
-import type { OutletContextType } from '../App'
-import { parseAuthError } from '@/services/authService'
+import { useNavigate } from 'react-router-dom'
+import { signUp, parseAuthError } from '../services/authService'
+import type { User } from '../services/authService'
 
 type FormData = {
     email: string
@@ -11,8 +11,11 @@ type FormData = {
     acceptTerms: boolean
 }
 
-function SignUp() {
-    const { signUp } = useOutletContext<OutletContextType>()
+type SignUpProps = {
+    saveUser: (user: User) => void
+}
+
+function SignUp({ saveUser }: SignUpProps) {
     const navigate = useNavigate()
     const {
         register,
@@ -24,7 +27,7 @@ function SignUp() {
 
     async function onSubmit(data: FormData) {
         const result = await signUp(data.email, data.username, data.password)
-        if (result) {
+        if ('errors' in result) {
             for (const field in result.errors) {
                 if (field === 'body') {
                     setError('root', {
@@ -37,6 +40,7 @@ function SignUp() {
                 }
             }
         } else {
+            saveUser(result)
             navigate('/')
         }
     }
@@ -54,7 +58,7 @@ function SignUp() {
                     Email
                     <input
                         type="email"
-                        className="rounded-lg border border-gray-300 px-3 py-2 focus:ring-2 focus:ring-[rgba(97,187,97,1)] focus:outline-none"
+                        className="rounded-lg border border-gray-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[rgba(97,187,97,1)]"
                         {...register('email', {
                             required: 'Email is required',
                             pattern: {
@@ -64,97 +68,62 @@ function SignUp() {
                         })}
                     />
                     {errors.email && (
-                        <p className="text-sm text-red-500">
-                            {errors.email.message}
-                        </p>
+                        <p className="text-sm text-red-500">{errors.email.message}</p>
                     )}
                 </label>
                 <label className="flex flex-col gap-1">
                     Username
                     <input
                         type="text"
-                        className="rounded-lg border border-gray-300 px-3 py-2 focus:ring-2 focus:ring-[rgba(97,187,97,1)] focus:outline-none"
+                        className="rounded-lg border border-gray-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[rgba(97,187,97,1)]"
                         {...register('username', {
                             required: 'Username is required',
-                            minLength: {
-                                value: 3,
-                                message:
-                                    'Username must be between 3 and 20 characters',
-                            },
-                            maxLength: {
-                                value: 20,
-                                message:
-                                    'Username must be between 3 and 20 characters',
-                            },
+                            minLength: { value: 3, message: 'Username must be between 3 and 20 characters' },
+                            maxLength: { value: 20, message: 'Username must be between 3 and 20 characters' },
                         })}
                     />
                     {errors.username && (
-                        <p className="text-sm text-red-500">
-                            {errors.username.message}
-                        </p>
+                        <p className="text-sm text-red-500">{errors.username.message}</p>
                     )}
                 </label>
                 <label className="flex flex-col gap-1">
                     Password
                     <input
                         type="password"
-                        className="rounded-lg border border-gray-300 px-3 py-2 focus:ring-2 focus:ring-[rgba(97,187,97,1)] focus:outline-none"
+                        className="rounded-lg border border-gray-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[rgba(97,187,97,1)]"
                         {...register('password', {
                             required: 'Password is required',
-                            minLength: {
-                                value: 6,
-                                message:
-                                    'Password must be between 6 and 40 characters',
-                            },
-                            maxLength: {
-                                value: 40,
-                                message:
-                                    'Password must be between 6 and 40 characters',
-                            },
+                            minLength: { value: 6, message: 'Password must be between 6 and 40 characters' },
+                            maxLength: { value: 40, message: 'Password must be between 6 and 40 characters' },
                         })}
                     />
                     {errors.password && (
-                        <p className="text-sm text-red-500">
-                            {errors.password.message}
-                        </p>
+                        <p className="text-sm text-red-500">{errors.password.message}</p>
                     )}
                 </label>
                 <label className="flex flex-col gap-1">
                     Repeat the password
                     <input
                         type="password"
-                        className="rounded-lg border border-gray-300 px-3 py-2 focus:ring-2 focus:ring-[rgba(97,187,97,1)] focus:outline-none"
+                        className="rounded-lg border border-gray-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[rgba(97,187,97,1)]"
                         {...register('repeatPassword', {
                             required: 'Please repeat your password',
-                            validate: (value) =>
-                                value === watch('password') ||
-                                'Passwords do not match',
+                            validate: (value) => value === watch('password') || 'Passwords do not match',
                         })}
                     />
                     {errors.repeatPassword && (
-                        <p className="text-sm text-red-500">
-                            {errors.repeatPassword.message}
-                        </p>
+                        <p className="text-sm text-red-500">{errors.repeatPassword.message}</p>
                     )}
                 </label>
                 <label className="flex items-center gap-2">
-                    <input
-                        type="checkbox"
-                        {...register('acceptTerms', {
-                            required: 'You must accept the terms',
-                        })}
-                    />
+                    <input type="checkbox" {...register('acceptTerms', { required: 'You must accept the terms' })} />
                     I agree to the terms and conditions
                 </label>
                 {errors.acceptTerms && (
-                    <p className="text-sm text-red-500">
-                        {errors.acceptTerms.message}
-                    </p>
+                    <p className="text-sm text-red-500">{errors.acceptTerms.message}</p>
                 )}
                 {errors.root && (
-                    <p className="text-sm text-red-500">
-                        {errors.root.message}
-                    </p>
+                    <p className="text-sm text-red-500">{errors.root.message}</p>
                 )}
                 <button
                     type="submit"

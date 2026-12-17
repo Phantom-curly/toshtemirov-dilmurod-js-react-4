@@ -1,10 +1,12 @@
 import ArticleForm from '@components/ArticleForm'
-import { useOutletContext } from 'react-router-dom'
-import type { OutletContextType } from '../App'
+import type { User } from '../services/authService'
 
-function ArticleNew() {
-    const { createArticle } = useOutletContext<OutletContextType>()
-    return <ArticleForm article={null} uploadArticle={createArticle} />
+type ArticleNewProps = {
+    currentUser: User | null
+}
+
+function ArticleNew({ currentUser }: ArticleNewProps) {
+    return <ArticleForm article={null} currentUser={currentUser} />
 }
 
 export default ArticleNew

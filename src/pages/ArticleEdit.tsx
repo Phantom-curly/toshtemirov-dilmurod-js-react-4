@@ -1,12 +1,15 @@
-import { useParams, useOutletContext } from 'react-router-dom'
+import { useParams } from 'react-router-dom'
 import ArticleForm from '@components/ArticleForm'
 import { useEffect, useState } from 'react'
 import type { ArticleData } from '@components/Article'
 import { getArticle } from '../services/articleService'
-import type { OutletContextType } from '../App'
+import type { User } from '../services/authService'
 
-function ArticleEdit() {
-    const { updateArticle } = useOutletContext<OutletContextType>()
+type ArticleEditProps = {
+    currentUser: User | null
+}
+
+function ArticleEdit({ currentUser }: ArticleEditProps) {
     const { slug } = useParams()
     const [article, setArticle] = useState<ArticleData | null>(null)
     const [loading, setLoading] = useState(true)
@@ -30,15 +33,6 @@ function ArticleEdit() {
         loadArticle()
     }, [slug])
 
-    function handleUploadArticle(
-        title: string,
-        description: string,
-        body: string,
-        tagList: string[],
-    ) {
-        return updateArticle(title, description, body, tagList, slug!)
-    }
-
     if (!slug) return null
 
     return (
@@ -50,7 +44,7 @@ function ArticleEdit() {
             ) : error ? (
                 <p>{error}</p>
             ) : (
-                <ArticleForm article={article} uploadArticle={handleUploadArticle} />
+                <ArticleForm article={article} currentUser={currentUser} />
             )}
         </>
     )

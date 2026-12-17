@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react'
-import { Link, useNavigate, useParams, useOutletContext } from 'react-router-dom'
+import { Link, useNavigate, useParams } from 'react-router-dom'
 import ReactMarkdown from 'react-markdown'
 import { Heart } from 'lucide-react'
-import { getArticle } from '../services/articleService'
-import type { OutletContextType } from '../App'
+import { getArticle, deleteArticle, toggleFavorite } from '../services/articleService'
+import type { User } from '../services/authService'
 
 export type ArticleData = {
     slug: string
@@ -23,8 +23,11 @@ export type ArticleData = {
     }
 }
 
-function Article() {
-    const { currentUser, deleteArticle, toggleFavorite } = useOutletContext<OutletContextType>()
+type ArticleProps = {
+    currentUser: User | null
+}
+
+function Article({ currentUser }: ArticleProps) {
     const { slug } = useParams()
     const [article, setArticle] = useState<ArticleData | null>(null)
     const [loading, setLoading] = useState(true)
@@ -52,8 +55,8 @@ function Article() {
     }, [slug])
 
     async function handleToggleFavorite() {
-        if (!article) return
-        const updated = await toggleFavorite(article.slug, article.favorited)
+        if (!article || !currentUser) return
+        const updated = await toggleFavorite(currentUser.token, article.slug, article.favorited)
         if (updated && 'slug' in updated) setArticle(updated)
     }
 
@@ -70,8 +73,8 @@ function Article() {
     }
 
     async function handleConfirmDelete() {
-        if (!article) return
-        const success = await deleteArticle(article.slug)
+        if (!article || !currentUser) return
+        const success = await deleteArticle(currentUser.token, article.slug)
         if (success) {
             navigate(`/articles`)
         } else {

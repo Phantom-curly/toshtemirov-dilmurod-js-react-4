@@ -1,16 +1,18 @@
 import { useState, useEffect } from 'react'
-import { useOutletContext } from 'react-router-dom'
 import Tags from '@components/Tags'
 import ArticleList from '@components/ArticlesList'
 import Pagination from '@components/Pagination'
 import type { ArticleData } from '@components/Article'
-import { getArticles } from '../services/articleService'
-import type { OutletContextType } from '../App'
+import { getArticles, toggleFavorite } from '../services/articleService'
+import type { User } from '../services/authService'
 
 const limit = 5
 
-function ArticlesListPage() {
-    const { currentUser, toggleFavorite } = useOutletContext<OutletContextType>()
+type ArticlesListPageProps = {
+    currentUser: User | null
+}
+
+function ArticlesListPage({ currentUser }: ArticlesListPageProps) {
     const [articles, setArticles] = useState<ArticleData[] | null>(null)
     const [currentPage, setCurrentPage] = useState(1)
     const [pages, setPages] = useState(0)
@@ -36,7 +38,8 @@ function ArticlesListPage() {
     }, [currentPage])
 
     async function handleToggleFavorite(slug: string, favorited: boolean) {
-        const updated = await toggleFavorite(slug, favorited)
+        if (!currentUser) return
+        const updated = await toggleFavorite(currentUser.token, slug, favorited)
         if (updated && 'slug' in updated) {
             if (!articles) return
             setArticles(articles.map((a) => (a.slug === slug ? updated : a)))

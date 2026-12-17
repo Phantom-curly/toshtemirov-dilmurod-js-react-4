@@ -1,15 +1,18 @@
 import { useForm } from 'react-hook-form'
-import { useNavigate, useOutletContext } from 'react-router-dom'
-import type { OutletContextType } from '../App'
-import { parseAuthError } from '@/services/authService'
+import { useNavigate } from 'react-router-dom'
+import { signIn, parseAuthError } from '../services/authService'
+import type { User } from '../services/authService'
 
 type FormData = {
     email: string
     password: string
 }
 
-function SignIn() {
-    const { signIn } = useOutletContext<OutletContextType>()
+type SignInProps = {
+    saveUser: (user: User) => void
+}
+
+function SignIn({ saveUser }: SignInProps) {
     const navigate = useNavigate()
     const {
         register,
@@ -20,7 +23,7 @@ function SignIn() {
 
     async function onSubmit(data: FormData) {
         const result = await signIn(data.email, data.password)
-        if (result) {
+        if ('errors' in result) {
             for (const field in result.errors) {
                 if (field === 'body') {
                     setError('root', {
@@ -33,6 +36,7 @@ function SignIn() {
                 }
             }
         } else {
+            saveUser(result)
             navigate('/')
         }
     }
@@ -50,7 +54,7 @@ function SignIn() {
                     Email
                     <input
                         type="email"
-                        className="rounded-lg border border-gray-300 px-3 py-2 focus:ring-2 focus:ring-[rgba(97,187,97,1)] focus:outline-none"
+                        className="rounded-lg border border-gray-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[rgba(97,187,97,1)]"
                         {...register('email', {
                             required: 'Email is required',
                             pattern: {
@@ -60,30 +64,22 @@ function SignIn() {
                         })}
                     />
                     {errors.email && (
-                        <p className="text-sm text-red-500">
-                            {errors.email.message}
-                        </p>
+                        <p className="text-sm text-red-500">{errors.email.message}</p>
                     )}
                 </label>
                 <label className="flex flex-col gap-1">
                     Password
                     <input
                         type="password"
-                        className="rounded-lg border border-gray-300 px-3 py-2 focus:ring-2 focus:ring-[rgba(97,187,97,1)] focus:outline-none"
-                        {...register('password', {
-                            required: 'Password is required',
-                        })}
+                        className="rounded-lg border border-gray-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[rgba(97,187,97,1)]"
+                        {...register('password', { required: 'Password is required' })}
                     />
                     {errors.password && (
-                        <p className="text-sm text-red-500">
-                            {errors.password.message}
-                        </p>
+                        <p className="text-sm text-red-500">{errors.password.message}</p>
                     )}
                 </label>
                 {errors.root && (
-                    <p className="text-sm text-red-500">
-                        {errors.root.message}
-                    </p>
+                    <p className="text-sm text-red-500">{errors.root.message}</p>
                 )}
                 <button
                     type="submit"
