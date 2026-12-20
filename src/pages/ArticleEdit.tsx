@@ -3,13 +3,10 @@ import ArticleForm from '@components/ArticleForm'
 import { useEffect, useState } from 'react'
 import type { ArticleData } from '@components/Article'
 import { getArticle } from '../services/articleService'
-import type { User } from '../services/authService'
 
-type ArticleEditProps = {
-    currentUser: User | null
-}
 
-function ArticleEdit({ currentUser }: ArticleEditProps) {
+
+function ArticleEdit() {
     const { slug } = useParams()
     const [article, setArticle] = useState<ArticleData | null>(null)
     const [loading, setLoading] = useState(true)
@@ -44,7 +41,7 @@ function ArticleEdit({ currentUser }: ArticleEditProps) {
             ) : error ? (
                 <p>{error}</p>
             ) : (
-                <ArticleForm article={article} currentUser={currentUser} />
+                <ArticleForm article={article}  />
             )}
         </>
     )

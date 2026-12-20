@@ -1,12 +1,9 @@
 import { Navigate } from 'react-router-dom'
-import type { User } from '../services/authService'
+import { useAuth } from '../context/AuthContext'
 
-type PrivateRouteProps = {
-    currentUser: User | null
-    children: React.ReactNode
-}
+function PrivateRoute({ children }: { children: React.ReactNode }) {
+    const { currentUser } = useAuth()
 
-function PrivateRoute({ currentUser, children }: PrivateRouteProps) {
     if (!currentUser) return <Navigate to="/sign-in" replace />
     return children
 }

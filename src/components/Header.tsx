@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
 import { Pencil, Settings as SettingsIcon } from 'lucide-react'
-import type { User } from '../App'
+import type { User } from '../services/authService'
 import defaultProfilePic from '../assets/img/default_profile_pic.svg'
 
 type HeaderProps = {

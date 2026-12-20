@@ -1,6 +1,6 @@
 import ArticleCard from './ArticleCard'
 import type { ArticleData } from '@components/Article'
-import type { User } from '../App'
+import type { User } from '../services/authService'
 
 type handleToggleFavorite = (slug: string, favorited: boolean) => void
 

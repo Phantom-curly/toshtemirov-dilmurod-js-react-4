@@ -1,8 +1,8 @@
 import { Link } from 'react-router-dom'
 import defaultProfilePic from '../assets/img/default_profile_pic.svg'
 import type { ArticleData } from '@components/Article'
-import type { User } from '../App'
 import { Heart } from 'lucide-react'
+import type { User } from '../services/authService'
 
 type handleToggleFavorite = (slug: string, favorited: boolean) => void
 

@@ -15,16 +15,6 @@ export function parseAuthError(message: string): string {
     return message
 }
 
-export function loadStoredUser(): User | null {
-    const saved = localStorage.getItem('currentUser')
-    return saved ? JSON.parse(saved) : null
-}
-
-export function storeUser(user: User | null) {
-    if (user) localStorage.setItem('currentUser', JSON.stringify(user))
-    else localStorage.removeItem('currentUser')
-}
-
 export async function signIn(email: string, password: string) {
     try {
         const response = await fetch(`${API_URL}/users/login`, {

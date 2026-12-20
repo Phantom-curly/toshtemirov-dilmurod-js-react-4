@@ -1,18 +1,16 @@
 import { useForm } from 'react-hook-form'
 import { useNavigate } from 'react-router-dom'
 import { signIn, parseAuthError } from '../services/authService'
-import type { User } from '../services/authService'
+import { useAuth } from '../context/AuthContext'
 
 type FormData = {
     email: string
     password: string
 }
 
-type SignInProps = {
-    saveUser: (user: User) => void
-}
 
-function SignIn({ saveUser }: SignInProps) {
+function SignIn() {
+    const { setCurrentUser } = useAuth()
     const navigate = useNavigate()
     const {
         register,
@@ -36,7 +34,7 @@ function SignIn({ saveUser }: SignInProps) {
                 }
             }
         } else {
-            saveUser(result)
+            setCurrentUser(result)
             navigate('/')
         }
     }

@@ -4,15 +4,13 @@ import ArticleList from '@components/ArticlesList'
 import Pagination from '@components/Pagination'
 import type { ArticleData } from '@components/Article'
 import { getArticles, toggleFavorite } from '../services/articleService'
-import type { User } from '../services/authService'
+import { useAuth } from '../context/AuthContext'
 
 const limit = 5
 
-type ArticlesListPageProps = {
-    currentUser: User | null
-}
+function ArticlesListPage() {
+    const { currentUser } = useAuth()
 
-function ArticlesListPage({ currentUser }: ArticlesListPageProps) {
     const [articles, setArticles] = useState<ArticleData[] | null>(null)
     const [currentPage, setCurrentPage] = useState(1)
     const [pages, setPages] = useState(0)
@@ -57,10 +55,18 @@ function ArticlesListPage({ currentUser }: ArticlesListPageProps) {
                 ) : error ? (
                     <p>{error}</p>
                 ) : (
-                    <ArticleList articles={articles} handleToggleFavorite={handleToggleFavorite} currentUser={currentUser} />
+                    <ArticleList
+                        articles={articles}
+                        handleToggleFavorite={handleToggleFavorite}
+                        currentUser={currentUser}
+                    />
                 )}
             </div>
-            <Pagination pages={pages} currentPage={currentPage} assignCurrentPage={setCurrentPage} />
+            <Pagination
+                pages={pages}
+                currentPage={currentPage}
+                assignCurrentPage={setCurrentPage}
+            />
         </div>
     )
 }
